@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Demo Email Templates -->
+    <record id="demo_email_template_approval_request" model="email.template.dynamic">
+        <field name="name">Demo Approval Request Template</field>
+        <field name="template_type">approval_request</field>
+        <field name="subject">Demo: Purchase Order ${object.name} - Please Review</field>
+        <field name="body_html">
+            <p>Dear Manager,</p>
+            <p>This is a demo approval request for Purchase Order ${object.name}.</p>
+            <p>Vendor: ${object.partner_id.name}</p>
+            <p>Amount: ${object.amount_total} ${object.currency_id.name}</p>
+            <p>Please review and approve.</p>
+        </field>
+        <field name="is_active" eval="True"/>
+        <field name="is_default" eval="False"/>
+        <field name="description">Demo template for testing approval requests</field>
+    </record>
+
+    <record id="demo_email_template_approval_notification" model="email.template.dynamic">
+        <field name="name">Demo Approval Notification Template</field>
+        <field name="template_type">approval_notification</field>
+        <field name="subject">Demo: Purchase Order ${object.name} - Approved!</field>
+        <field name="body_html">
+            <p>Dear ${object.creator_id.name},</p>
+            <p>Great news! Your Purchase Order ${object.name} has been approved.</p>
+            <p>Approved by: ${object.approver_id.name}</p>
+            <p>You can now proceed with the order.</p>
+        </field>
+        <field name="is_active" eval="True"/>
+        <field name="is_default" eval="False"/>
+        <field name="description">Demo template for approval notifications</field>
+    </record>
+
+    <!-- Demo Stock Monitoring (will be created for existing products) -->
+    <record id="demo_stock_monitoring_setup" model="ir.actions.server">
+        <field name="name">Setup Demo Stock Monitoring</field>
+        <field name="model_id" ref="enkeipur_kizai.model_stock_monitoring"/>
+        <field name="state">code</field>
+        <field name="code">
+# This will create demo monitoring records for the first 5 products
+products = env['product.product'].search([('type', '=', 'product')], limit=5)
+for i, product in enumerate(products):
+    if not env['stock.monitoring'].search([('product_id', '=', product.id)]):
+        env['stock.monitoring'].create({
+            'product_id': product.id,
+            'min_qty': 10.0 + (i * 5),
+            'max_qty': 100.0 + (i * 20),
+            'responsible_user_id': env.user.id,
+            'alert_frequency': 'daily',
+            'is_active': True,
+        })
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Main Menu for Purchase Approval -->
+    <menuitem id="menu_purchase_approval_main" 
+              name="Purchase Approval" 
+              parent="purchase.menu_purchase_root" 
+              sequence="5"/>
+
+    <!-- Purchase Orders Submenu -->
+    <menuitem id="menu_purchase_orders_approval" 
+              name="Purchase Orders" 
+              parent="menu_purchase_approval_main" 
+              sequence="10"/>
+
+    <menuitem id="menu_purchase_order_pending_approval" 
+              name="Pending Approval" 
+              parent="menu_purchase_orders_approval" 
+              action="action_purchase_order_pending_approval" 
+              sequence="10"/>
+
+    <menuitem id="menu_purchase_order_my_orders" 
+              name="My Orders" 
+              parent="menu_purchase_orders_approval" 
+              action="action_purchase_order_my_orders" 
+              sequence="20"/>
+
+    <menuitem id="menu_purchase_order_approved" 
+              name="Approved Orders" 
+              parent="menu_purchase_orders_approval" 
+              action="action_purchase_order_approved" 
+              sequence="30"/>
+
+    <!-- Approvals Submenu -->
+    <menuitem id="menu_purchase_approvals" 
+              name="Approvals" 
+              parent="menu_purchase_approval_main" 
+              sequence="20"/>
+
+    <menuitem id="menu_purchase_approval_dashboard" 
+              name="Approval Dashboard" 
+              parent="menu_purchase_approvals" 
+              action="action_purchase_approval_kanban" 
+              sequence="10"/>
+
+    <menuitem id="menu_purchase_approval_pending" 
+              name="Pending Approvals" 
+              parent="menu_purchase_approvals" 
+              action="action_purchase_approval_pending" 
+              sequence="20"/>
+
+    <menuitem id="menu_purchase_approval_my_requests" 
+              name="My Requests" 
+              parent="menu_purchase_approvals" 
+              action="action_purchase_approval_my_requests" 
+              sequence="30"/>
+
+    <menuitem id="menu_purchase_approval_all" 
+              name="All Approvals" 
+              parent="menu_purchase_approvals" 
+              action="action_purchase_approval" 
+              sequence="40"/>
+
+    <!-- Stock Monitoring Menu -->
+    <menuitem id="menu_stock_monitoring_main" 
+              name="Stock Monitoring" 
+              parent="stock.menu_stock_root" 
+              sequence="15"/>
+
+    <menuitem id="menu_stock_monitoring_dashboard" 
+              name="Monitoring Dashboard" 
+              parent="menu_stock_monitoring_main" 
+              action="action_stock_monitoring_dashboard" 
+              sequence="10"/>
+
+    <menuitem id="menu_stock_monitoring_critical" 
+              name="Critical Stock" 
+              parent="menu_stock_monitoring_main" 
+              action="action_stock_monitoring_critical" 
+              sequence="20"/>
+
+    <menuitem id="menu_stock_monitoring_low" 
+              name="Low Stock" 
+              parent="menu_stock_monitoring_main" 
+              action="action_stock_monitoring_low" 
+              sequence="30"/>
+
+    <menuitem id="menu_stock_monitoring_my" 
+              name="My Monitoring" 
+              parent="menu_stock_monitoring_main" 
+              action="action_stock_monitoring_my" 
+              sequence="40"/>
+
+    <menuitem id="menu_stock_monitoring_all" 
+              name="All Monitoring" 
+              parent="menu_stock_monitoring_main" 
+              action="action_stock_monitoring" 
+              sequence="50"/>
+
+    <!-- Configuration Menu -->
+    <menuitem id="menu_purchase_approval_config" 
+              name="Configuration" 
+              parent="menu_purchase_approval_main" 
+              sequence="90" 
+              groups="purchase.group_purchase_manager"/>
+
+    <menuitem id="menu_email_templates_dynamic" 
+              name="Email Templates" 
+              parent="menu_purchase_approval_config" 
+              action="action_email_template_dynamic" 
+              sequence="10"/>
+
+    <menuitem id="menu_email_templates_by_type" 
+              name="Templates by Type" 
+              parent="menu_purchase_approval_config" 
+              action="action_email_template_by_type" 
+              sequence="20"/>
+
+    <!-- Quick Actions Menu -->
+    <menuitem id="menu_purchase_approval_quick_actions" 
+              name="Quick Actions" 
+              parent="menu_purchase_approval_config" 
+              sequence="30"/>
+
+    <menuitem id="menu_create_approval_request_template" 
+              name="Create Approval Request Template" 
+              parent="menu_purchase_approval_quick_actions" 
+              action="action_create_approval_request_template" 
+              sequence="10"/>
+
+    <menuitem id="menu_create_approval_notification_template" 
+              name="Create Approval Notification Template" 
+              parent="menu_purchase_approval_quick_actions" 
+              action="action_create_approval_notification_template" 
+              sequence="20"/>
+
+    <menuitem id="menu_create_supplier_notification_template" 
+              name="Create Supplier Template" 
+              parent="menu_purchase_approval_quick_actions" 
+              action="action_create_supplier_notification_template" 
+              sequence="30"/>
+
+    <!-- Stock Monitoring Configuration -->
+    <menuitem id="menu_stock_monitoring_config" 
+              name="Stock Configuration" 
+              parent="stock.menu_stock_config_settings" 
+              sequence="20" 
+              groups="stock.group_stock_manager"/>
+
+    <menuitem id="menu_stock_monitoring_setup" 
+              name="Setup Monitoring" 
+              parent="menu_stock_monitoring_config" 
+              action="action_setup_monitoring_all_products" 
+              sequence="10"/>
+
+    <!-- Add to Purchase Menu (extend existing) -->
+    <menuitem id="menu_purchase_order_approval_extend" 
+              name="Orders with Approval" 
+              parent="purchase.menu_purchase_form_action" 
+              action="purchase.purchase_form_action" 
+              sequence="15"/>
+
+    <!-- Dashboard Menu Items -->
+    <menuitem id="menu_purchase_approval_overview" 
+              name="Approval Overview" 
+              parent="menu_purchase_approval_main" 
+              sequence="5"/>
+
+    <!-- Add notification counters (these would be computed fields in real implementation) -->
+    <record id="menu_purchase_approval_pending_counter" model="ir.ui.menu">
+        <field name="name">Pending Approvals</field>
+        <field name="parent_id" ref="menu_purchase_approval_overview"/>
+        <field name="action" ref="action_purchase_approval_pending"/>
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="menu_stock_monitoring_alerts_counter" model="ir.ui.menu">
+        <field name="name">Stock Alerts</field>
+        <field name="parent_id" ref="menu_stock_monitoring_main"/>
+        <field name="action" ref="action_stock_monitoring_critical"/>
+        <field name="sequence">5</field>
+    </record>
+</odoo>

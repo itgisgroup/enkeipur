@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Purchase Approval Tree View -->
+    <record id="view_purchase_approval_tree" model="ir.ui.view">
+        <field name="name">purchase.approval.tree</field>
+        <field name="model">purchase.approval</field>
+        <field name="arch" type="xml">
+            <tree string="Purchase Approvals" decoration-info="state == 'pending'" 
+                  decoration-success="state == 'approved'" decoration-danger="state == 'rejected'">
+                <field name="po_name"/>
+                <field name="po_partner_id"/>
+                <field name="po_amount_total" widget="monetary" options="{'currency_field': 'po_currency_id'}"/>
+                <field name="po_currency_id" invisible="1"/>
+                <field name="requester_id"/>
+                <field name="approver_id"/>
+                <field name="state" widget="badge"/>
+                <field name="request_date"/>
+                <field name="approval_date"/>
+                <button name="action_approve" string="Approve" type="object" 
+                        class="btn-success" attrs="{'invisible': [('state', '!=', 'pending')]}"/>
+                <button name="action_reject" string="Reject" type="object" 
+                        class="btn-danger" attrs="{'invisible': [('state', '!=', 'pending')]}"/>
+                <button name="action_open_purchase_order" string="View PO" type="object" 
+                        class="btn-primary" icon="fa-external-link"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Purchase Approval Form View -->
+    <record id="view_purchase_approval_form" model="ir.ui.view">
+        <field name="name">purchase.approval.form</field>
+        <field name="model">purchase.approval</field>
+        <field name="arch" type="xml">
+            <form string="Purchase Approval">
+                <header>
+                    <button name="action_approve" string="Approve" type="object" 
+                            class="btn-success" attrs="{'invisible': [('state', '!=', 'pending')]}"/>
+                    <button name="action_reject" string="Reject" type="object" 
+                            class="btn-danger" attrs="{'invisible': [('state', '!=', 'pending')]}"/>
+                    <button name="action_open_purchase_order" string="View Purchase Order" 
+                            type="object" class="btn-primary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,approved,rejected"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="po_name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Purchase Order Details">
+                            <field name="purchase_order_id" readonly="1"/>
+                            <field name="po_partner_id" readonly="1"/>
+                            <field name="po_amount_total" widget="monetary" readonly="1"/>
+                            <field name="po_currency_id" invisible="1"/>
+                        </group>
+                        <group string="Approval Details">
+                            <field name="requester_id" readonly="1"/>
+                            <field name="approver_id" readonly="1"/>
+                            <field name="request_date" readonly="1"/>
+                            <field name="approval_date" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="notes" nolabel="1" placeholder="Add approval notes here..."/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Purchase Approval Search View -->
+    <record id="view_purchase_approval_search" model="ir.ui.view">
+        <field name="name">purchase.approval.search</field>
+        <field name="model">purchase.approval</field>
+        <field name="arch" type="xml">
+            <search string="Purchase Approvals">
+                <field name="po_name"/>
+                <field name="po_partner_id"/>
+                <field name="requester_id"/>
+                <field name="approver_id"/>
+                <field name="state"/>
+                
+                <filter name="pending" string="Pending" domain="[('state', '=', 'pending')]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="rejected" string="Rejected" domain="[('state', '=', 'rejected')]"/>
+                <separator/>
+                <filter name="my_requests" string="My Requests" domain="[('requester_id', '=', uid)]"/>
+                <filter name="my_approvals" string="Assigned to Me" domain="[('approver_id', '=', uid)]"/>
+                <separator/>
+                <filter name="today" string="Today" domain="[('request_date', '&gt;=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)))]"/>
+                <filter name="this_week" string="This Week" domain="[('request_date', '&gt;=', (context_today() - datetime.timedelta(days=context_today().weekday())).strftime('%Y-%m-%d'))]"/>
+                <filter name="this_month" string="This Month" domain="[('request_date', '&gt;=', datetime.datetime.now().strftime('%Y-%m-01'))]"/>
+                
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Requester" name="group_requester" context="{'group_by': 'requester_id'}"/>
+                    <filter string="Approver" name="group_approver" context="{'group_by': 'approver_id'}"/>
+                    <filter string="Vendor" name="group_vendor" context="{'group_by': 'po_partner_id'}"/>
+                    <filter string="Request Date" name="group_request_date" context="{'group_by': 'request_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Purchase Approval Action -->
+    <record id="action_purchase_approval" model="ir.actions.act_window">
+        <field name="name">Purchase Approvals</field>
+        <field name="res_model">purchase.approval</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No purchase approvals found!
+            </p>
+            <p>
+                Purchase approval requests will appear here when purchase orders are sent for approval.
+            </p>
+        </field>
+    </record>
+
+    <!-- Pending Approvals Action -->
+    <record id="action_purchase_approval_pending" model="ir.actions.act_window">
+        <field name="name">Pending Approvals</field>
+        <field name="res_model">purchase.approval</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', '=', 'pending')]</field>
+        <field name="context">{
+            'search_default_pending': 1,
+            'search_default_my_approvals': 1
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No pending approvals!
+            </p>
+            <p>
+                Purchase orders waiting for your approval will appear here.
+            </p>
+        </field>
+    </record>
+
+    <!-- My Approval Requests Action -->
+    <record id="action_purchase_approval_my_requests" model="ir.actions.act_window">
+        <field name="name">My Approval Requests</field>
+        <field name="res_model">purchase.approval</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('requester_id', '=', uid)]</field>
+        <field name="context">{
+            'search_default_my_requests': 1
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                You haven't requested any approvals yet!
+            </p>
+            <p>
+                Your approval requests will appear here when you send purchase orders for approval.
+            </p>
+        </field>
+    </record>
+
+    <!-- Batch Approval Actions -->
+    <record id="action_purchase_approval_batch_approve" model="ir.actions.server">
+        <field name="name">Batch Approve</field>
+        <field name="model_id" ref="enkeipur_kizai.model_purchase_approval"/>
+        <field name="binding_model_id" ref="enkeipur_kizai.model_purchase_approval"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+if records:
+    action = records.action_batch_approve(records.ids)
+        </field>
+    </record>
+
+    <record id="action_purchase_approval_batch_reject" model="ir.actions.server">
+        <field name="name">Batch Reject</field>
+        <field name="model_id" ref="enkeipur_kizai.model_purchase_approval"/>
+        <field name="binding_model_id" ref="enkeipur_kizai.model_purchase_approval"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+if records:
+    action = records.action_batch_reject(records.ids)
+        </field>
+    </record>
+
+    <!-- Dashboard/Kanban View for Approvals -->
+    <record id="view_purchase_approval_kanban" model="ir.ui.view">
+        <field name="name">purchase.approval.kanban</field>
+        <field name="model">purchase.approval</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="po_name"/>
+                <field name="po_partner_id"/>
+                <field name="po_amount_total"/>
+                <field name="po_currency_id"/>
+                <field name="requester_id"/>
+                <field name="request_date"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="oe_kanban_content">
+                                <div class="o_kanban_record_top">
+                                    <div class="o_kanban_record_headings">
+                                        <strong class="o_kanban_record_title">
+                                            <field name="po_name"/>
+                                        </strong>
+                                    </div>
+                                    <div class="o_kanban_record_body">
+                                        <field name="po_partner_id"/>
+                                        <br/>
+                                        <field name="po_amount_total" widget="monetary"/>
+                                    </div>
+                                </div>
+                                <div class="o_kanban_record_bottom">
+                                    <div class="oe_kanban_bottom_left">
+                                        <field name="requester_id" widget="many2one_avatar_user"/>
+                                    </div>
+                                    <div class="oe_kanban_bottom_right">
+                                        <field name="request_date" widget="date"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Add Kanban view to action -->
+    <record id="action_purchase_approval_kanban" model="ir.actions.act_window">
+        <field name="name">Approval Dashboard</field>
+        <field name="res_model">purchase.approval</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="context">{
+            'search_default_pending': 1
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No purchase approvals found!
+            </p>
+            <p>
+                Track the status of purchase approval requests in this dashboard view.
+            </p>
+        </field>
+    </record>
+</odoo>

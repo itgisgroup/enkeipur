@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Email Template for Approval Request -->
+    <record id="email_template_approval_request" model="mail.template">
+        <field name="name">Purchase Order - Approval Request</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="subject">Purchase Order ${object.name} - Approval Required</field>
+        <field name="email_to">${ctx.get('email_to', '')}</field>
+        <field name="email_from">${object.creator_id.email or user.email}</field>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px; font-family: 'Lucida Grande', Ubuntu, Arial, Verdana, sans-serif; font-size: 12px; color: rgb(34, 34, 34); background-color: #FFFFFF;">
+    <table border="0" cellpadding="0" cellspacing="0" style="padding-top: 16px; background-color: #FFFFFF; font-family:'Lucida Grande',Ubuntu,Arial,Verdana,sans-serif; color: rgb(34, 34, 34); width: 100%; border-collapse:separate;">
+        <tr>
+            <td align="center">
+                <table border="0" cellpadding="0" cellspacing="0" width="590" style="padding: 16px; background-color: #FFFFFF; color: rgb(34, 34, 34); border-collapse:separate;">
+                    <tbody>
+                        <tr>
+                            <td align="center" style="min-height: 590px;">
+                                <table border="0" cellpadding="0" cellspacing="0" width="590" style="min-height: 590px; background-color: white; padding: 0px 8px 0px 8px; border-collapse:separate;">
+                                    <tbody>
+                                    <tr>
+                                        <td valign="top" style="font-size: 13px;">
+                                            <div>
+                                                <h2 style="color: #875A7B; margin: 0px 0px 10px 0px;">Purchase Order Approval Required</h2>
+
+                                                <p>Dear ${ctx.get('recipient_name', 'Manager')},</p>
+                                                
+                                                <p>A new purchase order requires your approval:</p>
+                                                
+                                                <table style="border-collapse: collapse; width: 100%; margin: 20px 0;">
+                                                    <tr style="background-color: #f8f9fa;">
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px; font-weight: bold;">PO Number:</td>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${object.name}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px; font-weight: bold;">Vendor:</td>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${object.partner_id.name}</td>
+                                                    </tr>
+                                                    <tr style="background-color: #f8f9fa;">
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px; font-weight: bold;">Total Amount:</td>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${object.amount_total} ${object.currency_id.name}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px; font-weight: bold;">Created by:</td>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${object.creator_id.name}</td>
+                                                    </tr>
+                                                    <tr style="background-color: #f8f9fa;">
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px; font-weight: bold;">Order Date:</td>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${object.date_order}</td>
+                                                    </tr>
+                                                </table>
+                                                
+                                                <div style="margin: 30px 0; text-align: center;">
+                                                    <a href="/web#id=${object.id}&amp;view_type=form&amp;model=purchase.order" 
+                                                       style="background-color: #007cba; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+                                                        Review &amp; Approve Purchase Order
+                                                    </a>
+                                                </div>
+                                                
+                                                <p>Please review the purchase order and take appropriate action.</p>
+                                                
+                                                <p>Best regards,<br/>
+                                                ${object.creator_id.name}<br/>
+                                                Purchase Management System</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </td>
+        </tr>
+    </table>
+</div>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <!-- Email Template for Approval Notification -->
+    <record id="email_template_approval_notification" model="mail.template">
+        <field name="name">Purchase Order - Approved Notification</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="subject">Purchase Order ${object.name} - Approved</field>
+        <field name="email_to">${object.creator_id.email or ''}</field>
+        <field name="email_from">${object.approver_id.email or user.email}</field>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px; font-family: 'Lucida Grande', Ubuntu, Arial, Verdana, sans-serif; font-size: 12px; color: rgb(34, 34, 34); background-color: #FFFFFF;">
+    <table border="0" cellpadding="0" cellspacing="0" style="padding-top: 16px; background-color: #FFFFFF; font-family:'Lucida Grande',Ubuntu,Arial,Verdana,sans-serif; color: rgb(34, 34, 34); width: 100%; border-collapse:separate;">
+        <tr>
+            <td align="center">
+                <table border="0" cellpadding="0" cellspacing="0" width="590" style="padding: 16px; background-color: #FFFFFF; color: rgb(34, 34, 34); border-collapse:separate;">
+                    <tbody>
+                        <tr>
+                            <td align="center" style="min-height: 590px;">
+                                <table border="0" cellpadding="0" cellspacing="0" width="590" style="min-height: 590px; background-color: white; padding: 0px 8px 0px 8px; border-collapse:separate;">
+                                    <tbody>
+                                    <tr>
+                                        <td valign="top" style="font-size: 13px;">
+                                            <div>
+                                                <h2 style="color: #28a745; margin: 0px 0px 10px 0px;">Purchase Order Approved ✓</h2>
+                                                
+                                                <p>Dear ${object.creator_id.name},</p>
+                                                
+                                                <p>Great news! Your purchase order has been approved:</p>
+                                                
+                                                <table style="border-collapse: collapse; width: 100%; margin: 20px 0;">
+                                                    <tr style="background-color: #f8f9fa;">
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px; font-weight: bold;">PO Number:</td>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${object.name}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px; font-weight: bold;">Vendor:</td>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${object.partner_id.name}</td>
+                                                    </tr>
+                                                    <tr style="background-color: #f8f9fa;">
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px; font-weight: bold;">Total Amount:</td>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${object.amount_total} ${object.currency_id.name}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px; font-weight: bold;">Approved by:</td>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${object.approver_id.name}</td>
+                                                    </tr>
+                                                    <tr style="background-color: #f8f9fa;">
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px; font-weight: bold;">Approval Date:</td>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${object.approval_date}</td>
+                                                    </tr>
+                                                </table>
+                                                
+                                                % if object.approval_notes:
+                                                <div style="background-color: #e9ecef; padding: 15px; border-radius: 5px; margin: 20px 0;">
+                                                    <strong>Approval Notes:</strong><br/>
+                                                    ${object.approval_notes}
+                                                </div>
+                                                % endif
+                                                
+                                                <div style="margin: 30px 0; text-align: center;">
+                                                    <a href="/web#id=${object.id}&amp;view_type=form&amp;model=purchase.order" 
+                                                       style="background-color: #28a745; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+                                                        View Purchase Order
+                                                    </a>
+                                                </div>
+                                                
+                                                <p>You can now proceed to send this order to the supplier.</p>
+                                                
+                                                <p>Best regards,<br/>
+                                                ${object.approver_id.name}<br/>
+                                                Purchase Management System</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </td>
+        </tr>
+    </table>
+</div>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <!-- Email Template for Rejection Notification -->
+    <record id="email_template_rejection_notification" model="mail.template">
+        <field name="name">Purchase Order - Rejected Notification</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="subject">Purchase Order ${object.name} - Rejected</field>
+        <field name="email_to">${object.creator_id.email or ''}</field>
+        <field name="email_from">${object.approver_id.email or user.email}</field>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px; font-family: 'Lucida Grande', Ubuntu, Arial, Verdana, sans-serif; font-size: 12px; color: rgb(34, 34, 34); background-color: #FFFFFF;">
+    <table border="0" cellpadding="0" cellspacing="0" style="padding-top: 16px; background-color: #FFFFFF; font-family:'Lucida Grande',Ubuntu,Arial,Verdana,sans-serif; color: rgb(34, 34, 34); width: 100%; border-collapse:separate;">
+        <tr>
+            <td align="center">
+                <table border="0" cellpadding="0" cellspacing="0" width="590" style="padding: 16px; background-color: #FFFFFF; color: rgb(34, 34, 34); border-collapse:separate;">
+                    <tbody>
+                        <tr>
+                            <td align="center" style="min-height: 590px;">
+                                <table border="0" cellpadding="0" cellspacing="0" width="590" style="min-height: 590px; background-color: white; padding: 0px 8px 0px 8px; border-collapse:separate;">
+                                    <tbody>
+                                    <tr>
+                                        <td valign="top" style="font-size: 13px;">
+                                            <div>
+                                                <h2 style="color: #dc3545; margin: 0px 0px 10px 0px;">Purchase Order Rejected</h2>
+                                                
+                                                <p>Dear ${object.creator_id.name},</p>
+                                                
+                                                <p>Your purchase order has been rejected:</p>
+                                                
+                                                <table style="border-collapse: collapse; width: 100%; margin: 20px 0;">
+                                                    <tr style="background-color: #f8f9fa;">
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px; font-weight: bold;">PO Number:</td>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${object.name}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px; font-weight: bold;">Vendor:</td>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${object.partner_id.name}</td>
+                                                    </tr>
+                                                    <tr style="background-color: #f8f9fa;">
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px; font-weight: bold;">Total Amount:</td>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${object.amount_total} ${object.currency_id.name}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px; font-weight: bold;">Rejected by:</td>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${object.approver_id.name}</td>
+                                                    </tr>
+                                                    <tr style="background-color: #f8f9fa;">
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px; font-weight: bold;">Rejection Date:</td>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${object.approval_date}</td>
+                                                    </tr>
+                                                </table>
+                                                
+                                                % if object.approval_notes:
+                                                <div style="background-color: #f8d7da; padding: 15px; border-radius: 5px; margin: 20px 0; border-left: 4px solid #dc3545;">
+                                                    <strong>Rejection Reason:</strong><br/>
+                                                    ${object.approval_notes}
+                                                </div>
+                                                % endif
+                                                
+                                                <div style="margin: 30px 0; text-align: center;">
+                                                    <a href="/web#id=${object.id}&amp;view_type=form&amp;model=purchase.order" 
+                                                       style="background-color: #dc3545; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+                                                        View Purchase Order
+                                                    </a>
+                                                </div>
+                                                
+                                                <p>Please review the rejection reason and make necessary changes before resubmitting.</p>
+                                                
+                                                <p>Best regards,<br/>
+                                                ${object.approver_id.name}<br/>
+                                                Purchase Management System</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </td>
+        </tr>
+    </table>
+</div>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <!-- Email Template for Batch Approval Notification -->
+    <record id="email_template_batch_approval" model="mail.template">
+        <field name="name">Purchase Orders - Batch Approval Notification</field>
+        <field name="model_id" ref="base.model_res_users"/>
+        <field name="subject">Multiple Purchase Orders Approved - ${ctx.get('approval_date', '')}</field>
+        <field name="email_to">${object.email or ''}</field>
+        <field name="email_from">${user.email}</field>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px; font-family: 'Lucida Grande', Ubuntu, Arial, Verdana, sans-serif; font-size: 12px; color: rgb(34, 34, 34); background-color: #FFFFFF;">
+    <table border="0" cellpadding="0" cellspacing="0" style="padding-top: 16px; background-color: #FFFFFF; font-family:'Lucida Grande',Ubuntu,Arial,Verdana,sans-serif; color: rgb(34, 34, 34); width: 100%; border-collapse:separate;">
+        <tr>
+            <td align="center">
+                <table border="0" cellpadding="0" cellspacing="0" width="590" style="padding: 16px; background-color: #FFFFFF; color: rgb(34, 34, 34); border-collapse:separate;">
+                    <tbody>
+                        <tr>
+                            <td align="center" style="min-height: 590px;">
+                                <table border="0" cellpadding="0" cellspacing="0" width="590" style="min-height: 590px; background-color: white; padding: 0px 8px 0px 8px; border-collapse:separate;">
+                                    <tbody>
+                                    <tr>
+                                        <td valign="top" style="font-size: 13px;">
+                                            <div>
+                                                <h2 style="color: #28a745; margin: 0px 0px 10px 0px;">Multiple Purchase Orders Approved ✓</h2>
+
+                                                <p>Dear ${object.name},</p>
+
+                                                <p>The following purchase orders have been approved:</p>
+
+                                                <table style="border-collapse: collapse; width: 100%; margin: 20px 0;">
+                                                    <tr style="background-color: #28a745; color: white;">
+                                                        <th style="border: 1px solid #dee2e6; padding: 8px;">PO Number</th>
+                                                        <th style="border: 1px solid #dee2e6; padding: 8px;">Vendor</th>
+                                                        <th style="border: 1px solid #dee2e6; padding: 8px;">Amount</th>
+                                                    </tr>
+                                                    % for po in ctx.get('purchase_orders', []):
+                                                    <tr style="background-color: #f8f9fa;">
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${po.name}</td>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${po.partner_id.name}</td>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${po.amount_total} ${po.currency_id.name}</td>
+                                                    </tr>
+                                                    % endfor
+                                                </table>
+
+                                                <div style="margin: 30px 0; text-align: center;">
+                                                    <a href="/web#action=enkeipur_kizai.action_purchase_order_approved"
+                                                       style="background-color: #28a745; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+                                                        View Approved Orders
+                                                    </a>
+                                                </div>
+
+                                                <p>You can now proceed to send these orders to the respective suppliers.</p>
+
+                                                <p>Best regards,<br/>
+                                                ${user.name}<br/>
+                                                Purchase Management System</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </td>
+        </tr>
+    </table>
+</div>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <!-- Email Template for Approval Reminder -->
+    <record id="email_template_approval_reminder" model="mail.template">
+        <field name="name">Purchase Orders - Approval Reminder</field>
+        <field name="model_id" ref="base.model_res_users"/>
+        <field name="subject">Reminder: Purchase Orders Pending Your Approval</field>
+        <field name="email_to">${object.email or ''}</field>
+        <field name="email_from">${user.email}</field>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px; font-family: 'Lucida Grande', Ubuntu, Arial, Verdana, sans-serif; font-size: 12px; color: rgb(34, 34, 34); background-color: #FFFFFF;">
+    <table border="0" cellpadding="0" cellspacing="0" style="padding-top: 16px; background-color: #FFFFFF; font-family:'Lucida Grande',Ubuntu,Arial,Verdana,sans-serif; color: rgb(34, 34, 34); width: 100%; border-collapse:separate;">
+        <tr>
+            <td align="center">
+                <table border="0" cellpadding="0" cellspacing="0" width="590" style="padding: 16px; background-color: #FFFFFF; color: rgb(34, 34, 34); border-collapse:separate;">
+                    <tbody>
+                        <tr>
+                            <td align="center" style="min-height: 590px;">
+                                <table border="0" cellpadding="0" cellspacing="0" width="590" style="min-height: 590px; background-color: white; padding: 0px 8px 0px 8px; border-collapse:separate;">
+                                    <tbody>
+                                    <tr>
+                                        <td valign="top" style="font-size: 13px;">
+                                            <div>
+                                                <h2 style="color: #ffc107; margin: 0px 0px 10px 0px;">⏰ Approval Reminder</h2>
+
+                                                <p>Dear ${object.name},</p>
+
+                                                <p>You have purchase orders pending approval for more than 24 hours:</p>
+
+                                                <table style="border-collapse: collapse; width: 100%; margin: 20px 0;">
+                                                    <tr style="background-color: #ffc107; color: black;">
+                                                        <th style="border: 1px solid #dee2e6; padding: 8px;">PO Number</th>
+                                                        <th style="border: 1px solid #dee2e6; padding: 8px;">Vendor</th>
+                                                        <th style="border: 1px solid #dee2e6; padding: 8px;">Amount</th>
+                                                        <th style="border: 1px solid #dee2e6; padding: 8px;">Requested</th>
+                                                    </tr>
+                                                    % for approval in ctx.get('pending_approvals', []):
+                                                    <tr style="background-color: #fff3cd;">
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${approval.po_name}</td>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${approval.po_partner_id.name}</td>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${approval.po_amount_total} ${approval.po_currency_id.name}</td>
+                                                        <td style="border: 1px solid #dee2e6; padding: 8px;">${approval.request_date}</td>
+                                                    </tr>
+                                                    % endfor
+                                                </table>
+
+                                                <div style="margin: 30px 0; text-align: center;">
+                                                    <a href="/web#action=enkeipur_kizai.action_purchase_approval_pending"
+                                                       style="background-color: #ffc107; color: black; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+                                                        Review Pending Approvals
+                                                    </a>
+                                                </div>
+
+                                                <p>Please review and approve these purchase orders at your earliest convenience.</p>
+
+                                                <p>Best regards,<br/>
+                                                Purchase Management System</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </td>
+        </tr>
+    </table>
+</div>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+</odoo>

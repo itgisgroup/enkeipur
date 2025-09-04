@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Purchase Order Form View Extension -->
+    <record id="view_purchase_order_form_approval" model="ir.ui.view">
+        <field name="name">purchase.order.form.approval</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <!-- Add approval state field in header -->
+            <field name="state" position="before">
+                <field name="approval_state" widget="statusbar" statusbar_visible="draft,pending,approved,sent_to_supplier" readonly="1"/>
+            </field>
+
+            <!-- Update main state statusbar to include approval state -->
+            <field name="state" position="attributes">
+                <attribute name="statusbar_visible">draft,sent,to_approve,purchase,done</attribute>
+            </field>
+            
+            <!-- Add approval buttons in header -->
+            <button name="button_confirm" position="before">
+                <button name="action_send_for_approval" 
+                        string="Send for Approval" 
+                        type="object" 
+                        class="btn-primary"
+                        attrs="{'invisible': [('approval_state', '!=', 'draft')]}"/>
+                
+                <button name="action_approve" 
+                        string="Approve" 
+                        type="object" 
+                        class="btn-success"
+                        attrs="{'invisible': ['|', ('approval_state', '!=', 'pending'), ('can_approve', '=', False)]}"/>
+                
+                <button name="action_reject" 
+                        string="Reject" 
+                        type="object" 
+                        class="btn-danger"
+                        attrs="{'invisible': ['|', ('approval_state', '!=', 'pending'), ('can_approve', '=', False)]}"/>
+                
+                <button name="action_reset_to_draft" 
+                        string="Reset to Draft" 
+                        type="object" 
+                        class="btn-secondary"
+                        attrs="{'invisible': [('approval_state', '!=', 'rejected')]}"/>
+                
+                <div attrs="{'invisible': [('approval_state', '!=', 'sent_to_supplier')]}"
+                     class="alert alert-success"
+                     style="margin: 5px 0; padding: 10px;">
+                    <strong>✓ Sent to Supplier</strong> - Purchase order has been sent to supplier via email
+                </div>
+            </button>
+            
+            <!-- Hide original Confirm Order buttons completely - we use our own workflow -->
+            <xpath expr="//button[@name='button_confirm'][@id='bid_confirm']" position="replace">
+                <!-- Remove confirm button for sent state -->
+            </xpath>
+
+            <xpath expr="//button[@name='button_confirm'][@id='draft_confirm']" position="replace">
+                <!-- Remove confirm button for draft state -->
+            </xpath>
+
+            <!-- Modify Send PO by Email button to only show when approved -->
+            <xpath expr="//button[@name='action_rfq_send'][@states='purchase']" position="attributes">
+                <attribute name="attrs">{'invisible': [('approval_state', '!=', 'approved')]}</attribute>
+                <attribute name="string">Send to Supplier</attribute>
+            </xpath>
+
+            <!-- Hide other Send by Email buttons -->
+            <xpath expr="//button[@name='action_rfq_send'][@states='draft']" position="replace">
+            </xpath>
+
+            <xpath expr="//button[@name='action_rfq_send'][@states='sent']" position="replace">
+            </xpath>
+
+            <!-- Hide original Print RFQ button -->
+            <xpath expr="//button[@name='print_quotation']" position="attributes">
+                <attribute name="invisible">1</attribute>
+                <attribute name="modifiers">{"invisible": true}</attribute>
+            </xpath>
+
+            <button name="button_cancel" position="attributes">
+                <attribute name="attrs">{'invisible': [('approval_state', 'in', ['pending', 'approved'])]}</attribute>
+            </button>
+            
+            <!-- Add approval fields in form -->
+            <field name="partner_ref" position="after">
+                <field name="creator_id" readonly="1"/>
+                <field name="can_approve" invisible="1"/>
+            </field>
+            
+            <field name="date_order" position="after">
+                <field name="approver_id" readonly="1" attrs="{'invisible': [('approver_id', '=', False)]}"/>
+                <field name="approval_date" readonly="1" attrs="{'invisible': [('approval_date', '=', False)]}"/>
+            </field>
+            
+            <!-- Add approval notes -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Approval" attrs="{'invisible': [('approval_state', '=', 'draft')]}">
+                    <group>
+                        <group>
+                            <field name="approval_state" readonly="1"/>
+                            <field name="approver_id" readonly="1"/>
+                            <field name="approval_date" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="creator_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Approval Notes">
+                        <field name="approval_notes" nolabel="1" placeholder="Add approval notes here..."/>
+                    </group>
+                    <group string="Approval History">
+                        <field name="approval_history_ids" nolabel="1" readonly="1">
+                            <tree>
+                                <field name="requester_id"/>
+                                <field name="approver_id"/>
+                                <field name="state"/>
+                                <field name="request_date"/>
+                                <field name="approval_date"/>
+                                <field name="notes"/>
+                            </tree>
+                        </field>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Purchase Order Tree View Extension -->
+    <record id="view_purchase_order_tree_approval" model="ir.ui.view">
+        <field name="name">purchase.order.tree.approval</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_tree"/>
+        <field name="arch" type="xml">
+            <field name="state" position="before">
+                <field name="approval_state" widget="badge" 
+                       decoration-info="approval_state == 'draft'"
+                       decoration-warning="approval_state == 'pending'"
+                       decoration-success="approval_state == 'approved'"
+                       decoration-danger="approval_state == 'rejected'"/>
+            </field>
+            <field name="partner_id" position="after">
+                <field name="creator_id"/>
+                <field name="approver_id"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Purchase Order Search View Extension -->
+    <record id="view_purchase_order_filter_approval" model="ir.ui.view">
+        <field name="name">purchase.order.search.approval</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.view_purchase_order_filter"/>
+        <field name="arch" type="xml">
+            <!-- Add approval status filters -->
+            <filter name="draft" position="after">
+                <separator/>
+                <filter name="approval_draft" string="Draft Approval" domain="[('approval_state', '=', 'draft')]"/>
+                <filter name="approval_pending" string="Pending Approval" domain="[('approval_state', '=', 'pending')]"/>
+                <filter name="approval_approved" string="Approved" domain="[('approval_state', '=', 'approved')]"/>
+                <filter name="approval_rejected" string="Rejected" domain="[('approval_state', '=', 'rejected')]"/>
+                <separator/>
+                <filter name="my_approvals" string="My Approvals"
+                        domain="[('approval_state', '=', 'pending'), ('can_approve', '=', True)]"/>
+                <filter name="my_orders" string="My Orders" domain="[('creator_id', '=', uid)]"/>
+            </filter>
+            
+            <!-- Add search fields -->
+            <field name="name" position="after">
+                <field name="creator_id"/>
+                <field name="approver_id"/>
+                <field name="approval_state"/>
+            </field>
+            
+            <!-- Add group by options -->
+            <xpath expr="//group[@expand='0']" position="inside">
+                <filter string="Approval Status" name="group_approval_state" context="{'group_by': 'approval_state'}"/>
+                <filter string="Creator" name="group_creator" context="{'group_by': 'creator_id'}"/>
+                <filter string="Approver" name="group_approver" context="{'group_by': 'approver_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Batch Approval Action -->
+    <record id="action_purchase_order_batch_approve" model="ir.actions.server">
+        <field name="name">Batch Approve</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+if records:
+    action = records.action_batch_approve(records.ids)
+        </field>
+    </record>
+
+    <!-- Batch Send for Approval Action -->
+    <record id="action_purchase_order_batch_send_approval" model="ir.actions.server">
+        <field name="name">Gửi để phê duyệt hàng loạt</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+if records:
+    action = records.action_batch_send_for_approval()
+        </field>
+    </record>
+
+    <!-- Batch Send to Supplier Action -->
+    <record id="action_purchase_order_batch_send_supplier" model="ir.actions.server">
+        <field name="name">Gửi hàng loạt cho nhà cung cấp</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+if records:
+    action = records.action_batch_send_to_supplier()
+        </field>
+    </record>
+
+    <!-- Purchase Orders Pending Approval Action -->
+    <record id="action_purchase_order_pending_approval" model="ir.actions.act_window">
+        <field name="name">Purchase Orders - Pending Approval</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('approval_state', '=', 'pending')]</field>
+        <field name="context">{
+            'search_default_approval_pending': 1,
+            'default_approval_state': 'pending'
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No purchase orders pending approval!
+            </p>
+            <p>
+                Purchase orders that require approval will appear here.
+            </p>
+        </field>
+    </record>
+
+    <!-- My Purchase Orders Action -->
+    <record id="action_purchase_order_my_orders" model="ir.actions.act_window">
+        <field name="name">My Purchase Orders</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('creator_id', '=', uid)]</field>
+        <field name="context">{
+            'search_default_my_orders': 1
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                You haven't created any purchase orders yet!
+            </p>
+            <p>
+                Create your first purchase order to get started.
+            </p>
+        </field>
+    </record>
+
+    <!-- Approved Purchase Orders Action -->
+    <record id="action_purchase_order_approved" model="ir.actions.act_window">
+        <field name="name">Approved Purchase Orders</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('approval_state', '=', 'approved')]</field>
+        <field name="context">{
+            'search_default_approval_approved': 1
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No approved purchase orders yet!
+            </p>
+            <p>
+                Approved purchase orders ready to be sent to suppliers will appear here.
+            </p>
+        </field>
+    </record>
+</odoo>

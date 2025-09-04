@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Stock Monitoring Tree View -->
+    <record id="view_stock_monitoring_tree" model="ir.ui.view">
+        <field name="name">stock.monitoring.tree</field>
+        <field name="model">stock.monitoring</field>
+        <field name="arch" type="xml">
+            <tree string="Stock Monitoring" decoration-danger="stock_status == 'critical'" 
+                  decoration-warning="stock_status == 'low'" decoration-info="stock_status == 'overstock'">
+                <field name="product_name"/>
+                <field name="product_code"/>
+                <field name="current_qty"/>
+                <field name="min_qty"/>
+                <field name="max_qty"/>
+                <field name="uom_id"/>
+                <field name="stock_status" widget="badge"/>
+                <field name="responsible_user_id"/>
+                <field name="last_check_date"/>
+                <field name="is_active" widget="boolean_toggle"/>
+                <button name="action_check_stock_level" string="Check Now" type="object" 
+                        class="btn-primary" icon="fa-refresh"/>
+                <button name="action_create_purchase_order" string="Create PO" type="object" 
+                        class="btn-success" icon="fa-plus" 
+                        attrs="{'invisible': [('stock_status', 'not in', ['low', 'critical'])]}"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Stock Monitoring Form View -->
+    <record id="view_stock_monitoring_form" model="ir.ui.view">
+        <field name="name">stock.monitoring.form</field>
+        <field name="model">stock.monitoring</field>
+        <field name="arch" type="xml">
+            <form string="Stock Monitoring">
+                <header>
+                    <button name="action_check_stock_level" string="Check Stock Level" type="object" 
+                            class="btn-primary"/>
+                    <button name="action_create_purchase_order" string="Create Purchase Order" type="object" 
+                            class="btn-success" attrs="{'invisible': [('stock_status', 'not in', ['low', 'critical'])]}"/>
+                    <field name="stock_status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="is_active" widget="boolean_button" options='{"terminology": "archive"}'/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="product_id" class="oe_edit_only"/>
+                        <h1>
+                            <field name="product_id" options="{'no_create': True, 'no_create_edit': True}"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Product Information">
+                            <field name="product_name" readonly="1"/>
+                            <field name="product_code" readonly="1"/>
+                            <field name="uom_id" readonly="1"/>
+                            <field name="location_id"/>
+                        </group>
+                        <group string="Stock Levels">
+                            <field name="current_qty" readonly="1"/>
+                            <field name="min_qty"/>
+                            <field name="max_qty"/>
+                            <field name="stock_status" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Monitoring Settings">
+                            <field name="responsible_user_id"/>
+                            <field name="alert_frequency"/>
+                            <field name="is_active"/>
+                        </group>
+                        <group string="Last Activity">
+                            <field name="last_check_date" readonly="1"/>
+                            <field name="last_alert_date" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Company">
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Stock Monitoring Search View -->
+    <record id="view_stock_monitoring_search" model="ir.ui.view">
+        <field name="name">stock.monitoring.search</field>
+        <field name="model">stock.monitoring</field>
+        <field name="arch" type="xml">
+            <search string="Stock Monitoring">
+                <field name="product_name"/>
+                <field name="product_code"/>
+                <field name="responsible_user_id"/>
+                <field name="location_id"/>
+                
+                <filter name="active" string="Active" domain="[('is_active', '=', True)]"/>
+                <filter name="inactive" string="Inactive" domain="[('is_active', '=', False)]"/>
+                <separator/>
+                <filter name="critical" string="Critical Stock" domain="[('stock_status', '=', 'critical')]"/>
+                <filter name="low" string="Low Stock" domain="[('stock_status', '=', 'low')]"/>
+                <filter name="ok" string="OK Stock" domain="[('stock_status', '=', 'ok')]"/>
+                <filter name="overstock" string="Overstock" domain="[('stock_status', '=', 'overstock')]"/>
+                <separator/>
+                <filter name="my_responsibility" string="My Responsibility" domain="[('responsible_user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="needs_attention" string="Needs Attention" domain="[('stock_status', 'in', ['critical', 'low'])]"/>
+                
+                <group expand="0" string="Group By">
+                    <filter string="Stock Status" name="group_stock_status" context="{'group_by': 'stock_status'}"/>
+                    <filter string="Responsible User" name="group_responsible" context="{'group_by': 'responsible_user_id'}"/>
+                    <filter string="Location" name="group_location" context="{'group_by': 'location_id'}"/>
+                    <filter string="Alert Frequency" name="group_frequency" context="{'group_by': 'alert_frequency'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Stock Monitoring Kanban View -->
+    <record id="view_stock_monitoring_kanban" model="ir.ui.view">
+        <field name="name">stock.monitoring.kanban</field>
+        <field name="model">stock.monitoring</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="stock_status" class="o_kanban_small_column">
+                <field name="product_name"/>
+                <field name="current_qty"/>
+                <field name="min_qty"/>
+                <field name="max_qty"/>
+                <field name="uom_id"/>
+                <field name="stock_status"/>
+                <field name="responsible_user_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="oe_kanban_content">
+                                <div class="o_kanban_record_top">
+                                    <div class="o_kanban_record_headings">
+                                        <strong class="o_kanban_record_title">
+                                            <field name="product_name"/>
+                                        </strong>
+                                    </div>
+                                </div>
+                                <div class="o_kanban_record_body">
+                                    <div>Current: <field name="current_qty"/> <field name="uom_id"/></div>
+                                    <div>Min: <field name="min_qty"/> <field name="uom_id"/></div>
+                                    <t t-if="record.max_qty.raw_value">
+                                        <div>Max: <field name="max_qty"/> <field name="uom_id"/></div>
+                                    </t>
+                                </div>
+                                <div class="o_kanban_record_bottom">
+                                    <div class="oe_kanban_bottom_left">
+                                        <field name="responsible_user_id" widget="many2one_avatar_user"/>
+                                    </div>
+                                    <div class="oe_kanban_bottom_right">
+                                        <button name="action_check_stock_level" type="object" 
+                                                class="btn btn-sm btn-primary">Check</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Stock Monitoring Action -->
+    <record id="action_stock_monitoring" model="ir.actions.act_window">
+        <field name="name">Stock Monitoring</field>
+        <field name="res_model">stock.monitoring</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="context">{
+            'search_default_active': 1
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Set up stock monitoring for your products!
+            </p>
+            <p>
+                Monitor stock levels and get automatic alerts when products are running low.
+            </p>
+        </field>
+    </record>
+
+    <!-- Critical Stock Action -->
+    <record id="action_stock_monitoring_critical" model="ir.actions.act_window">
+        <field name="name">Critical Stock Levels</field>
+        <field name="res_model">stock.monitoring</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="domain">[('stock_status', '=', 'critical')]</field>
+        <field name="context">{
+            'search_default_critical': 1,
+            'search_default_active': 1
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No critical stock levels found!
+            </p>
+            <p>
+                Products with critical stock levels will appear here.
+            </p>
+        </field>
+    </record>
+
+    <!-- Low Stock Action -->
+    <record id="action_stock_monitoring_low" model="ir.actions.act_window">
+        <field name="name">Low Stock Levels</field>
+        <field name="res_model">stock.monitoring</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="domain">[('stock_status', '=', 'low')]</field>
+        <field name="context">{
+            'search_default_low': 1,
+            'search_default_active': 1
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No low stock levels found!
+            </p>
+            <p>
+                Products with low stock levels will appear here.
+            </p>
+        </field>
+    </record>
+
+    <!-- My Stock Monitoring Action -->
+    <record id="action_stock_monitoring_my" model="ir.actions.act_window">
+        <field name="name">My Stock Monitoring</field>
+        <field name="res_model">stock.monitoring</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="domain">[('responsible_user_id', '=', uid)]</field>
+        <field name="context">{
+            'search_default_my_responsibility': 1,
+            'search_default_active': 1
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No products assigned to you for monitoring!
+            </p>
+            <p>
+                Products you're responsible for monitoring will appear here.
+            </p>
+        </field>
+    </record>
+
+    <!-- Setup Monitoring Action -->
+    <record id="action_setup_monitoring_all_products" model="ir.actions.server">
+        <field name="name">Setup Monitoring for All Products</field>
+        <field name="model_id" ref="model_stock_monitoring"/>
+        <field name="state">code</field>
+        <field name="code">
+action = model.setup_monitoring_for_all_products()
+        </field>
+    </record>
+
+    <!-- Stock Dashboard Action -->
+    <record id="action_stock_monitoring_dashboard" model="ir.actions.act_window">
+        <field name="name">Stock Monitoring Dashboard</field>
+        <field name="res_model">stock.monitoring</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="context">{
+            'search_default_group_stock_status': 1,
+            'search_default_active': 1
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Welcome to Stock Monitoring Dashboard!
+            </p>
+            <p>
+                Monitor all your products' stock levels in one place.
+            </p>
+        </field>
+    </record>
+</odoo>
